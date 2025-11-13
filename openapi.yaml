@@ -1,0 +1,94 @@
+openapi: 3.1.0
+info:
+  title: Payment Restriction Service
+  version: 1.0.0
+  description: Сервис управления ограничениями платежных операций
+
+components:
+  schemas:
+    RestrictionCategory:
+      type: string
+      enum: [SUSPICIOUS_ACTIVITY, INVALID_DATA, OPERATIONAL_ISSUE]
+    RestrictionState:
+      type: string  
+      enum: [ENABLED, DISABLED, AUTO_CLEARED]
+    PaymentRestriction:
+      type: object
+      required: [category]
+      properties:
+        category:
+          $ref: '#/components/schemas/RestrictionCategory'
+        description:
+          type: string
+          maxLength: 500
+        validUntil:
+          type: string
+          format: date-time
+          nullable: true
+    RestrictionStatus:
+      type: object
+      properties:
+        restricted: { type: boolean }
+        category: { $ref: '#/components/schemas/RestrictionCategory' }
+        restrictionId: { type: string, format: uuid, nullable: true }
+
+paths:
+  /accounts/{accountId}/restrictions:
+    post:
+      summary: Установить ограничение на платежи
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentRestriction' }
+      responses:
+        '201':
+          description: Ограничение установлено
+        '409':
+          description: Активное ограничение уже существует
+
+  /accounts/{accountId}/restrictions/status:
+    get:
+      summary: Получить статус ограничений для счета
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Статус ограничений получен
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RestrictionStatus' }
+        '404':
+          description: Счет не найден
+
+  /accounts/{accountId}/restrictions/disable:
+    post:
+      summary: Отключить ограничение платежей
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                  maxLength: 500
+      responses:
+        '200':
+          description: Ограничение отключено
+        '404':
+          description: Активное ограничение не найдено
