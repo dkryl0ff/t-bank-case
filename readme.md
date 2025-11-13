@@ -28,5 +28,5 @@
 | POST | /accounts/{accountId}/restrictions/disable | Снять активное ограничение |
 
 # БД
-SQL-код создания таблиц: db.sql
-Схема: ./scheme.png
+SQL-код создания таблиц: [db.sql](./db.sql) 
+Схема: [scheme.png](./scheme.png) 
